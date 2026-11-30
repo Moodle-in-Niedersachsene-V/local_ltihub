@@ -1,6 +1,6 @@
 # local_ltihub – Kursräume auf dem Material-Hub per LTI 1.3
 
-Build 2026103101 · Release 0.5.1 (Alpha) · Moodle 5.2 (Hub) · PHP 8.2–8.4 · MariaDB, MySQL, PostgreSQL
+Build 2026113000 · Release 0.5.2 (Alpha) · Moodle 5.2 (Hub) · PHP 8.2–8.4 · MariaDB, MySQL, PostgreSQL
 Maintainer: Moodle in Niedersachsen e. V. · Lizenz: GNU GPL v3 oder später
 
 Status: **Alpha**. Geprüft gegen den Quellcode von Moodle 5.2.4+ (Hub) und 5.3 (Schulinstanz), phpcs (moodle-extra) und Semgrep (`moodle-security.yml`) ohne Befund. PHPUnit-Tests fehlen noch.
@@ -118,6 +118,7 @@ sudo -u www-data php admin/cli/adhoc_task.php --execute
 
 ## Änderungen
 
+- 2026113000: „Inhalt auswählen“ zeigt nur noch die Aktivitäten des Kursraums, der zum aktuellen Schulkurs gehört. Andere Kursräume der Lehrkraft und sonstige Kurse werden ausgeblendet (Stylesheet über den vorhandenen Hook, kein Core-Patch; Browser ohne `:has()` zeigen die volle Liste).
 - 2026103101: Upgrade-Fehler „Das kann während der Aktualisierung nicht ausgeführt werden“ behoben (Zuordnung bestehender Kursräume ohne Modinfo-Cache).
 - 2026103100: Neue Vorlagen-Aktivitäten lassen sich in bestehende Kursräume übernehmen (Box „Neue Aktivitäten verfügbar“). Bei nur einer Vorlage entfällt die Auswahl. Bestehende Kursräume werden beim Update anhand von Aktivitätstyp und Name ihrer Vorlage zugeordnet.
 - 2026103007: Nach dem automatischen Anlegen des Lehrerkontos wird der geprüfte Deep-Linking-Start erneut in der neuen Sitzung abgelegt (Fehler `LtiMessageLaunch::getAud(): Return value must be of type string, null returned` in `launch_deeplink.php`).

@@ -40,21 +40,23 @@ class deeplinking_panel {
         if (!$launch || !$launch->is_instructor() || !$launch->has_platform_context()) {
             return '';
         }
+        $map = course_provisioner::get_mapping($launch);
+        $filter = self::render_selection_filter($map);
         if (!has_capability('local/ltihub:createhubcourse', context_system::instance())) {
-            return '';
+            return $filter;
         }
-        if ($map = course_provisioner::get_mapping($launch)) {
-            return self::render_update_box($map);
+        if ($map) {
+            return $filter . self::render_update_box($map);
         }
 
         $title = s($launch->get_platform_contexttitle());
         $templates = course_provisioner::get_templates();
         if (!$templates) {
-            return $OUTPUT->notification(get_string('notemplates', 'local_ltihub'), 'warning');
+            return $filter . $OUTPUT->notification(get_string('notemplates', 'local_ltihub'), 'warning');
         }
 
         $form = new create_form(new moodle_url('/local/ltihub/create.php'), ['templates' => $templates]);
-        return \html_writer::div(
+        return $filter . \html_writer::div(
             $OUTPUT->heading(get_string('createheading', 'local_ltihub'), 3) .
                 \html_writer::tag('p', get_string('createintro', 'local_ltihub', $title)) .
                 $form->render(),
@@ -86,5 +88,44 @@ class deeplinking_panel {
                 ),
             'local_ltihub-updatepanel border rounded p-3 mb-4'
         );
+    }
+
+    /**
+     * Limit the content selection of enrol_lti to the hub course of the current platform course.
+     *
+     * Enrol_lti lists every published activity of every course in which the teacher may configure
+     * LTI, so a teacher with several hub courses (one per platform course) sees all of them. This
+     * style sheet hides every row of the selection table except those of the hub course that belongs
+     * to the platform course the teacher came from. It only changes what is shown: the teacher owns
+     * the hidden hub courses as well, so no access decision depends on it. Browsers without :has()
+     * show the full list.
+     *
+     * @param \stdClass|null $map Mapping of the current platform course, null if none exists yet.
+     * @return string A style element scoped to the selection table.
+     */
+    protected static function render_selection_filter(?\stdClass $map): string {
+        global $DB;
+        $toolids = [];
+        if ($map) {
+            $toolids = $DB->get_fieldset_sql(
+                'SELECT elt.id
+                   FROM {enrol_lti_tools} elt
+                   JOIN {enrol} e ON e.id = elt.enrolid
+                  WHERE e.courseid = :courseid',
+                ['courseid' => $map->courseid]
+            );
+        }
+
+        $rules = ['#lti_content_select tbody tr { display: none; }'];
+        foreach ($toolids as $toolid) {
+            $value = (int) $toolid;
+            $rules[] = "#lti_content_select tbody tr:has(input[name=\"modules[]\"][value=\"{$value}\"]) { display: table-row; }";
+            $rules[] = "#lti_content_select tbody tr:has(+ tr input[name=\"modules[]\"][value=\"{$value}\"]) " .
+                '{ display: table-row; }';
+        }
+        if (!$toolids) {
+            $rules[] = '#lti_content_select form { display: none; }';
+        }
+        return \html_writer::tag('style', implode("\n", $rules));
     }
 }
