@@ -46,6 +46,13 @@ if ($hassiteconfig) {
             0,
             $categories
         ));
+        $settings->add(new admin_setting_configtext(
+            'local_ltihub/guidesection',
+            get_string('guidesection', 'local_ltihub'),
+            get_string('guidesection_desc', 'local_ltihub'),
+            get_string('guidesection_default', 'local_ltihub'),
+            PARAM_TEXT
+        ));
         $settings->add(new admin_setting_configselect(
             'local_ltihub/teacherrole',
             get_string('teacherrole', 'local_ltihub'),

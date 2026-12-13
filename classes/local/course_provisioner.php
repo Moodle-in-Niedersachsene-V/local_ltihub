@@ -171,7 +171,15 @@ class course_provisioner {
                 continue;
             }
             $context = context_module::instance($cm->id);
-            if ($DB->record_exists('enrol_lti_tools', ['contextid' => $context->id])) {
+            $tool = $DB->get_record('enrol_lti_tools', ['contextid' => $context->id], 'id, enrolid');
+            if (self::is_guide($cm)) {
+                // Guides are for the teacher in the hub course only; withdraw one that was published before.
+                if ($tool && ($instance = $DB->get_record('enrol', ['id' => $tool->enrolid, 'enrol' => 'lti']))) {
+                    $plugin->delete_instance($instance);
+                }
+                continue;
+            }
+            if ($tool) {
                 continue;
             }
             $plugin->add_instance($course, [
@@ -414,6 +422,9 @@ class course_provisioner {
             $missing = self::get_missing_template_cms($map);
             foreach ($missing as $cm) {
                 $cmid = self::copy_activity($cm, (int) $map->courseid);
+                if ($cmid && self::is_guide($cm)) {
+                    self::move_to_guide_section($cmid, (int) $map->courseid);
+                }
                 self::record_item((int) $map->id, (int) $cm->id, $cmid);
             }
             if ($missing) {
@@ -427,6 +438,74 @@ class course_provisioner {
             return count($missing);
         } finally {
             $lock->release();
+        }
+    }
+
+    /**
+     * Get the name of the section that holds the guides, as configured.
+     *
+     * @return string Trimmed section name, empty if guides are not used.
+     */
+    public static function get_guide_section_name(): string {
+        return trim((string) get_config('local_ltihub', 'guidesection'));
+    }
+
+    /**
+     * Whether an activity is a guide for teachers.
+     *
+     * Guides sit in the section named in the setting guidesection. They are copied into every
+     * hub course with the rest of the template but are never published as LTI resources.
+     *
+     * @param \cm_info $cm
+     * @return bool
+     */
+    public static function is_guide(\cm_info $cm): bool {
+        $name = self::get_guide_section_name();
+        if ($name === '') {
+            return false;
+        }
+        return self::normalise_name((string) $cm->get_section_info()->name) === self::normalise_name($name);
+    }
+
+    /**
+     * Normalise a section name for comparison.
+     *
+     * @param string $name
+     * @return string Trimmed, lower case.
+     */
+    protected static function normalise_name(string $name): string {
+        return \core_text::strtolower(trim($name));
+    }
+
+    /**
+     * Move a copied guide into the guide section of a hub course, creating the section if needed.
+     *
+     * A single copied activity lands in the section with the same number as in the template, which
+     * in an older hub course need not be the guide section.
+     *
+     * @param int $cmid Course module in the hub course.
+     * @param int $courseid Hub course.
+     */
+    protected static function move_to_guide_section(int $cmid, int $courseid): void {
+        global $CFG;
+        require_once($CFG->dirroot . '/course/lib.php');
+
+        $name = self::get_guide_section_name();
+        $target = null;
+        foreach (get_fast_modinfo($courseid)->get_section_info_all() as $section) {
+            if (empty($section->component) && self::normalise_name((string) $section->name) === self::normalise_name($name)) {
+                $target = $section;
+                break;
+            }
+        }
+        if (!$target) {
+            $record = course_create_section($courseid);
+            course_update_section($courseid, $record, ['name' => $name]);
+            $target = get_fast_modinfo($courseid)->get_section_info($record->section);
+        }
+        $cm = get_coursemodule_from_id('', $cmid, $courseid, false, MUST_EXIST);
+        if ((int) $cm->section !== (int) $target->id) {
+            moveto_module($cm, $target);
         }
     }
 

@@ -27,11 +27,11 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'local_ltihub';
-$plugin->version = 2026113000;
+$plugin->version = 2026121300;
 $plugin->requires = 2026042000;
 $plugin->supported = [502, 502];
 $plugin->maturity = MATURITY_ALPHA;
-$plugin->release = '0.5.2';
+$plugin->release = '0.6.0';
 $plugin->dependencies = [
     'auth_lti' => ANY_VERSION,
     'enrol_lti' => ANY_VERSION,

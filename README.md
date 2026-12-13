@@ -65,6 +65,18 @@ Das ist alles: keine benutzerdefinierten Parameter, kein zweites Tool.
 
 Später geht es direkt mit Schritt 3 weiter. Im Kursraum auf dem Hub kann die Lehrkraft Aktivitäten anpassen oder neue anlegen; neue werden automatisch veröffentlicht. Nachrichtenforen werden nicht veröffentlicht.
 
+## Anleitungsvideos für Lehrkräfte
+
+Anleitungen zu den Aktivitäten liegen in der Vorlage in einem eigenen Abschnitt namens **„Anleitungen“** (der Name ist unter *Website-Administration → Plugins → Lokale Plugins → LTI-Hub → Abschnitt für Anleitungen* einstellbar).
+
+- Für jede Aktivität eine **Textseite**, z. B. „Anleitung Taskboard“, mit dem eingebetteten **PeerTube-Video**. Videos **nicht hochladen**, sonst wird die Videodatei in jeden Kursraum kopiert.
+- Aktivitäten in diesem Abschnitt werden in jeden Kursraum kopiert, aber **nicht per LTI veröffentlicht**. Sie erscheinen also nicht in „Inhalt auswählen“.
+- Lehrkräfte sehen sie im **Kursindex** ihres Kursraums, sobald sie eine Aktivität aus der Schulinstanz öffnen. Schüler/innen landen in der eingebetteten Ansicht ohne Kursindex.
+- Neue Anleitungen in der Vorlage kommen über die Box „Neue Aktivitäten verfügbar“ in bestehende Kursräume und werden dort in den Abschnitt „Anleitungen“ gelegt. Fehlt der Abschnitt im Kursraum, wird er angelegt.
+- Liegt eine bereits veröffentlichte Aktivität im Abschnitt „Anleitungen“, wird ihre Veröffentlichung bei der nächsten Aktualisierung des Kursraums zurückgenommen.
+
+Anleitungen sind nicht vertraulich: Wer im Kursraum eingeschrieben ist, könnte eine Seite über ihre direkte URL aufrufen.
+
 ## Testen
 
 Mit einer eigenen Test-Lehrkraft im **privaten Fenster** testen. Ist der Browser am Hub als Admin angemeldet, wird diese Sitzung durch das neue Lehrerkonto ersetzt. Das ist gewollt, denn ein Admin-Konto wird nie verknüpft, verwirrt aber beim Testen.
@@ -118,6 +130,7 @@ sudo -u www-data php admin/cli/adhoc_task.php --execute
 
 ## Änderungen
 
+- 2026121300: Abschnitt „Anleitungen“ (einstellbar). Seine Aktivitäten, z. B. Textseiten mit Anleitungsvideos, werden in jeden Kursraum kopiert, aber nicht per LTI veröffentlicht. Nachgelieferte Anleitungen landen im passenden Abschnitt des Kursraums.
 - 2026113000: „Inhalt auswählen“ zeigt nur noch die Aktivitäten des Kursraums, der zum aktuellen Schulkurs gehört. Andere Kursräume der Lehrkraft und sonstige Kurse werden ausgeblendet (Stylesheet über den vorhandenen Hook, kein Core-Patch; Browser ohne `:has()` zeigen die volle Liste).
 - 2026103101: Upgrade-Fehler „Das kann während der Aktualisierung nicht ausgeführt werden“ behoben (Zuordnung bestehender Kursräume ohne Modinfo-Cache).
 - 2026103100: Neue Vorlagen-Aktivitäten lassen sich in bestehende Kursräume übernehmen (Box „Neue Aktivitäten verfügbar“). Bei nur einer Vorlage entfällt die Auswahl. Bestehende Kursräume werden beim Update anhand von Aktivitätstyp und Name ihrer Vorlage zugeordnet.
